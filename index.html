@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Для Яни</title>
+<meta name="claude:search" content="Сторінка-лист для Яни українською. Вхід за паролем, далі сторінки гортаються, а літери повільно з’являються одна за одною. Романтична історія з теплими словами.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3eef4;--ink:#35213b;--soft:#8d5f86;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1d1224;--ink:#f5e8ee;--soft:#d39bbd}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1d1224;--ink:#f5e8ee;--soft:#d39bbd}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 clamp(1.7rem,7vw,2.6rem)/1.45 "Cormorant Garamond",Georgia,serif}
+main{max-width:34rem;margin:0 auto;padding:0 1.6rem 40vh}
+header{min-height:85vh;display:flex;flex-direction:column;justify-content:center}
+h1{font-size:2.4em;font-style:italic;font-weight:500;margin:0;line-height:1.1}
+header small{font-size:.65em;color:var(--soft)}
+p{margin:0 0 45vh}
+p.end{font-style:italic;font-size:1.25em;margin:0;min-height:30vh}
+.w{display:inline-block}
+.l{opacity:0;filter:blur(6px);transition:opacity .9s,filter .9s}
+.l.on{opacity:1;filter:none}
+main{height:100%;max-width:34rem;padding:0 1.6rem;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}
+html,body{height:100%}body{overflow:hidden;touch-action:manipulation}
+header,main p{display:none;margin:0;min-height:0}
+main .cur{display:block}header.cur{display:flex}
+nav{display:flex;justify-content:space-between;margin-top:2.5rem}
+button{font:inherit;color:var(--ink);background:none;border:1px solid var(--soft);border-radius:99px;min-width:3.2em;min-height:2.2em;cursor:pointer}
+#lock{position:fixed;inset:0;z-index:2;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem}
+#lock[hidden]{display:none}
+#pic{font-size:3.2em;text-align:center;margin-bottom:1.5rem;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(4deg)}}
+.fly{position:fixed;bottom:-2em;z-index:3;pointer-events:none;font-size:.7em;opacity:.55;animation:fly 11s linear infinite}
+@keyframes fly{to{transform:translateY(-115vh) rotate(25deg)}}
+@media (prefers-reduced-motion:reduce){#pic{animation:none}.fly{display:none}}
+#dots{letter-spacing:.4em;color:var(--soft);min-height:1.5em}
+#keys{display:grid;grid-template-columns:repeat(3,3.4em);gap:.7rem}
+#keys button{height:3.4em;border-radius:50%}
+#keys button:nth-child(10){grid-column:2}
+@media (prefers-reduced-motion:reduce){.l{filter:none;transition:none}}
+</style>
+</head>
+<body>
+<div id="lock"><div style="font-size:2.5em" aria-hidden="true">💌🧸</div><div id="msg" role="status">Введи пароль 🥺</div><div id="dots">○○○○</div><div id="keys"></div></div>
+<main>
+<div id="pic" aria-hidden="true"></div>
+<header><h1>Янкез,</h1><small>це для тебе</small></header>
+<p>Усе почалося з чату. Одне повідомлення, потім ще одне, і ще…</p>
+<p>Ми так довго переписувалися, що я ледь не проспав перездачу. І знаєш, воно було того варте.</p>
+<p>Пам’ятаю, як ми вперше пішли в кіно.</p>
+<p>Як гуляли й говорили про все, про що тільки можна.</p>
+<p>Як грали в різні ігри, дуріли й сміялися.</p>
+<p>Я обожнюю, як ти розповідаєш історії. Та й узагалі про будь-що.</p>
+<p>Твою усмішку. Твій сміх. Твої очі.</p>
+<p>І твої обійми, найтепліші з усіх.</p>
+<p class="end">Дякую за цей прекрасний рік. Я люблю тебе всім серцем.</p>
+<nav><button id="prev">Назад</button><button id="next">Далі</button></nav>
+</main>
+<script>
+const ps=[...document.querySelectorAll('p')].map(p=>{
+  const text=p.textContent,letters=[];
+  p.textContent='';
+  const sr=document.createElement('span');
+  sr.textContent=text;
+  sr.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';
+  const vis=document.createElement('span');
+  vis.setAttribute('aria-hidden','true');
+  text.split(' ').forEach(word=>{
+    const w=document.createElement('span');w.className='w';
+    for(const c of word){
+      const l=document.createElement('span');l.className='l';l.textContent=c;
+      w.append(l);letters.push(l);
+    }
+    vis.append(w,' ');
+  });
+  p.append(sr,vis);
+  return {p,letters,shown:0,target:0};
+});
+const $=id=>document.getElementById(id);
+const pages=[document.querySelector('header'),...ps.map(o=>o.p)];
+let i=0,open=false,pin='',timer;
+function show(n){
+  i=Math.max(0,Math.min(pages.length-1,n));
+  $('pic').textContent=['🧸💝','💬📱','😴📚','🎬🍿','🌙👫','🎮😄','🗣️✨','😊👀','🤗🫶','🥰❤️'][i];
+  clearInterval(timer);
+  pages.forEach((e,k)=>e.classList.toggle('cur',k===i));
+  $('prev').style.visibility=i?'visible':'hidden';
+  $('next').style.visibility=i<pages.length-1?'visible':'hidden';
+  if(!i)return;
+  const L=ps[i-1].letters;let k=0;
+  L.forEach(l=>l.classList.remove('on'));
+  timer=setInterval(()=>{k<L.length?L[k++].classList.add('on'):clearInterval(timer)},60);
+}
+function type(d){
+  if(open||pin.length>3)return;
+  pin+=d;$('dots').textContent='●'.repeat(pin.length)+'○'.repeat(4-pin.length);
+  if(pin.length<4)return;
+  setTimeout(()=>{
+    if(pin==='1706'){open=true;$('lock').hidden=true;show(0)}
+    else{pin='';$('dots').textContent='○○○○';$('msg').textContent='Не той пароль, спробуй ще'}
+  },250);
+}
+for(const d of '1234567890'){const b=document.createElement('button');b.textContent=d;b.onclick=()=>type(d);$('keys').append(b)}
+['💗','🌸','✨','💕','🎀','💖','🌷'].forEach((e,k)=>{
+  const f=document.createElement('span');f.className='fly';f.textContent=e;f.setAttribute('aria-hidden','true');
+  f.style.left=(4+k*14)+'%';f.style.animationDelay=(-k*1.7)+'s';document.body.append(f);
+});
+$('prev').onclick=()=>show(i-1);$('next').onclick=()=>show(i+1);
+addEventListener('keydown',e=>{
+  if(!open){if(/^[0-9]$/.test(e.key))type(e.key);return}
+  if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1);
+});
+let x=null;
+addEventListener('touchstart',e=>x=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{
+  if(!open||x===null)return;
+  const d=e.changedTouches[0].clientX-x;x=null;
+  if(Math.abs(d)>50)show(i+(d<0?1:-1));
+});
+</script>
+</body>
+</html>
